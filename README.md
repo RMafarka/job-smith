@@ -1,199 +1,202 @@
 # Job-smith
 
-**Tu búsqueda de empleo, forjada con Claude Code:** ofertas de LinkedIn, CVs a la medida de cada vacante y un tablero para seguir tus postulaciones.
+**Your job search, forged with Claude Code:** LinkedIn job offers, a CV tailored to every opening, and a board to track your applications.
 
-> **English summary.** A Claude Code kit for job hunting. It is built around LinkedIn and Spanish-speaking job markets, with defaults for Mexico. It turns your CV into a validated master CV and searches LinkedIn's public job pages at a low, safe pace. For each offer it analyzes the fit and asks you about the gaps, then writes a tailored, ATS-friendly PDF CV without inventing anything. It also builds your own private claude.ai board: a kanban, daily offers, CV versions, an in-board chat and a "Request CV" button. The docs are in Spanish.
+> **Resumen en español.** Un kit para Claude Code que acompaña toda la búsqueda de empleo. Convierte tu CV en un CV base que tú validas y busca ofertas en las páginas públicas de LinkedIn a un ritmo bajo y seguro. Para cada oferta analiza el fit y te pregunta lo que falta; después genera un CV en PDF a la medida, optimizado para ATS, sin inventar nada. También monta tu propio tablero privado en claude.ai: kanban, ofertas por día, versiones de CV, chat con Claude y un botón «Pedir CV». Está pensado para LinkedIn y mercados de habla hispana, con valores por defecto para México. Las instrucciones del agente, las skills, las plantillas y el tablero están en español.
 
-Un kit para Claude Code que acompaña toda la búsqueda de empleo:
-- Busca ofertas en LinkedIn sin iniciar sesión.
-- Analiza cada oferta frente a tu CV y te pregunta lo que falta.
-- Genera un CV en PDF a medida, optimizado para ATS, sin inventar nada.
-- Monta tu propio tablero privado en claude.ai para seguir tus postulaciones.
+A Claude Code kit that covers the whole job search:
+- Searches LinkedIn job offers without logging in.
+- Analyzes each offer against your CV and asks you about anything missing.
+- Writes a tailored, ATS-friendly PDF CV without inventing anything.
+- Builds your own private board on claude.ai to track your applications.
 
-Todo lo personal (tu CV, tus respuestas, tus búsquedas, tus postulaciones y tus tokens) se queda en tu equipo o en tu tablero privado. Nada de eso entra en este repositorio.
+Everything personal (your CV, your answers, your searches, your applications and your tokens) stays on your machine or in your private board. None of it goes into this repository.
 
-## Qué incluye
+> **Language note.** The kit was built for Spanish-speaking job markets, with defaults for Mexico. The agent and skill instructions, templates and board interface are in Spanish. Claude follows them in any language, so you can talk to it in English and get English CVs for English-language offers.
 
-| Pieza | Qué hace |
+## What's included
+
+| Component | What it does |
 |---|---|
-| Agente `jobresearch` (`.claude/agents/`) | Crea tu CV base, planifica y ejecuta búsquedas, analiza ofertas, te hace preguntas y construye el CV a medida. |
-| Skill `resume-builder` | Checklist y reglas de redacción: fórmula XYZ, verbos, keywords y formato ATS. Optimizada para Product Management. |
-| Skill `scrapling` | Descarga ofertas de webs de empresas y ATS (Greenhouse, Lever…) y ayuda a depurar el HTML. Trae además plantillas opcionales para sesiones con login y para páginas con Cloudflare: el flujo del kit no las usa (ver «Límites y avisos»). |
-| Skill `montar-tablero` | Publica tu tablero en claude.ai y le carga tu perfil y tus filtros de búsqueda. |
-| Skill `solicitudes-tablero` | Atiende los «Pedir CV» que hagas desde el tablero. |
-| `scripts/linkedin_jobs.py` | Búsqueda y detalle de ofertas en LinkedIn (modo público), con límites anti-bloqueo y cola. |
-| `scripts/cv_pdf.py` | Convierte `cv.md` en PDF ATS y lo valida: secciones, keywords, páginas y reglas de bullets. |
-| `tablero/postulaciones.html` | El tablero: kanban, ofertas por día, versiones de CV, chat con Claude y «Pedir CV». |
-| `postulaciones-api/` | Conector MCP para Vercel. Deja que el tablero busque en LinkedIn y tiene Apify como plan B. |
-| `diagramas/flujo-cv.html` | Diagrama del flujo completo; ábrelo en el navegador. |
+| `jobresearch` agent (`.claude/agents/`) | Builds your base CV, plans and runs searches, analyzes offers, asks you questions and writes the tailored CV. |
+| `resume-builder` skill | Checklist and writing rules: XYZ formula, action verbs, keywords and ATS formatting. Optimized for Product Management. |
+| `scrapling` skill | Downloads offers from company sites and ATSs (Greenhouse, Lever…) and helps debug HTML. It also ships optional templates for logged-in sessions and Cloudflare-protected pages; the kit's workflow doesn't use them (see "Limits and warnings"). |
+| `montar-tablero` skill | Publishes your board on claude.ai and loads your profile and search filters. |
+| `solicitudes-tablero` skill | Handles the "Pedir CV" (request CV) requests you make from the board. |
+| `scripts/linkedin_jobs.py` | LinkedIn search and offer details (public mode), with anti-blocking limits and a queue. |
+| `scripts/cv_pdf.py` | Turns `cv.md` into an ATS PDF and validates it: sections, keywords, page count and bullet rules. |
+| `tablero/postulaciones.html` | The board: kanban, daily offers, CV versions, a chat with Claude and "Pedir CV". |
+| `postulaciones-api/` | MCP connector for Vercel. Lets the board search LinkedIn, with Apify as a fallback. |
+| `diagramas/flujo-cv.html` | Diagram of the full workflow; open it in a browser. |
 
-## Cómo funciona
+## How it works
 
 ```
-Tu CV (PDF/DOCX) ──► cv/base.md (lo validas tú)
-                          │
-   Búsqueda en LinkedIn ──┤  (chat de Claude Code o «Buscar hoy» en el tablero)
-                          ▼
-   Oferta elegida ──► análisis + fit + preguntas ──► tus respuestas ──► cv.md ──► PDF ATS validado
-                                                          │                         │
-                                             cv/banco-de-hechos.md        tablero + Google Drive
+Your CV (PDF/DOCX) ──► cv/base.md (you validate it)
+                            │
+   LinkedIn search ─────────┤  (Claude Code chat or "Buscar hoy" on the board)
+                            ▼
+   Chosen offer ──► analysis + fit + questions ──► your answers ──► cv.md ──► validated ATS PDF
+                                                        │                        │
+                                           cv/banco-de-hechos.md       board + Google Drive
 ```
 
-**Sin invenciones.** El CV solo usa hechos de `cv/base.md` o los que confirmaste en `cv/banco-de-hechos.md`. Si falta un dato, el agente te lo pregunta antes de escribir el CV.
+**No inventions.** The CV only uses facts from `cv/base.md` or the ones you confirmed in `cv/banco-de-hechos.md` (your fact bank). If something is missing, the agent asks you before writing the CV.
 
-## Privacidad
+## Privacy
 
-- **Carpetas privadas.** `cv/`, `ofertas/`, `postulaciones/` y `.secrets/` están en `.gitignore`, igual que `.env*` y `postulaciones-api/.vercel/`. No las quites de ahí.
-- **Tablero.** Es un artifact privado de tu cuenta de claude.ai, y su base de datos es tuya. El repositorio solo trae la página vacía.
-- **URL del conector.** Lleva un token secreto. Trátala como una contraseña.
-- **Antes de publicar un fork.** Revisa `git status` y que no aparezca nada de las carpetas privadas.
+- **Private folders.** `cv/`, `ofertas/`, `postulaciones/` and `.secrets/` are in `.gitignore`, as are `.env*` and `postulaciones-api/.vercel/`. Keep them there.
+- **Board.** It is a private artifact in your claude.ai account, and its database is yours. This repository only ships the empty page.
+- **Connector URL.** It carries a secret token. Treat it like a password.
+- **Before publishing a fork.** Check `git status` and make sure nothing from the private folders shows up.
 
-## Requisitos
+## Requirements
 
-- **Equipo:** macOS o Linux, con Python 3.12 o superior. Si no lo tienes, instala [uv](https://docs.astral.sh/uv/) (`brew install uv`) y el instalador descarga Python solo para este proyecto.
-- **Navegador:** Google Chrome. Si no lo tienes, el instalador descarga Chromium.
+- **Machine:** macOS or Linux, with Python 3.12 or later. If you don't have it, install [uv](https://docs.astral.sh/uv/) (`brew install uv`) and the installer downloads Python just for this project.
+- **Browser:** Google Chrome. Without it, the installer downloads Chromium.
 - **[Claude Code](https://claude.com/claude-code)**.
-- **Para el tablero:**
-  - Una cuenta de claude.ai cuyo plan permita artifacts con base de datos y conectores personalizados.
-  - Las herramientas de artifacts disponibles en Claude Code (`mcp__claude-artifacts__*`).
-- **Para «Buscar hoy» en el tablero:**
-  - Una cuenta de [Vercel](https://vercel.com) (el plan gratuito sirve) y la CLI: `npm i -g vercel`.
-  - Upstash Redis, desde el Marketplace de Vercel.
-- **Opcionales:**
-  - Google Drive conectado en claude.ai, para guardar los PDF.
-  - Una cuenta de [Apify](https://apify.com) como plan B cuando LinkedIn pausa las peticiones. Cuesta unos centavos por búsqueda.
+- **For the board:**
+  - A claude.ai account whose plan allows artifacts with a database and custom connectors.
+  - The artifacts tools available in Claude Code (`mcp__claude-artifacts__*`).
+- **For "Buscar hoy" (search today) on the board:**
+  - A [Vercel](https://vercel.com) account (the free plan works) and its CLI: `npm i -g vercel`.
+  - Upstash Redis, from the Vercel Marketplace.
+- **Optional:**
+  - Google Drive connected in claude.ai, to store the PDFs.
+  - An [Apify](https://apify.com) account as a fallback when LinkedIn pauses requests. It costs a few cents per search.
 
-## Puesta en marcha
+## Getting started
 
-### 1. Instalar
+### 1. Install
 ```bash
-git clone <este-repo> job-smith
+git clone https://github.com/RMafarka/job-smith.git
 cd job-smith
 ./instalar.sh
 ```
-El instalador:
-- crea `.venv` e instala las dependencias;
-- prepara el navegador para los PDF;
-- crea las carpetas privadas y copia las plantillas a `cv/banco-de-hechos.md` y `cv/reglas.md`;
-- corre las pruebas.
+The installer:
+- creates `.venv` and installs the dependencies;
+- sets up the browser for PDFs;
+- creates the private folders and copies the templates to `cv/banco-de-hechos.md` (fact bank) and `cv/reglas.md` (your rules);
+- runs the tests.
 
-### 2. Abrir Claude Code
+### 2. Open Claude Code
 ```bash
 claude
 ```
-Tienes el agente `jobresearch` y las skills del proyecto.
+The project's `jobresearch` agent and skills are now available.
 
-### 3. Crear tu CV base
-1. Copia tu CV a `cv/`, por ejemplo `cv/mi-cv.pdf`. También sirve la exportación de tu perfil de LinkedIn: en tu perfil, **Más → Guardar como PDF**.
-2. Pide: *«crea mi CV base a partir de cv/mi-cv.pdf»*.
-3. El agente escribe `cv/base.md` siguiendo `templates/base.example.md`, con mes y año en las fechas, y marca con `[CONFIRMAR?]` lo dudoso.
-4. **Revísalo y corrígelo.** Ese archivo es la única fuente de verdad: ningún CV se adapta hasta que lo valides.
+### 3. Create your base CV
+1. Copy your CV into `cv/`, for example `cv/my-cv.pdf`. A PDF export of your LinkedIn profile also works: on your profile, **More → Save to PDF**.
+2. Ask: *"create my base CV from cv/my-cv.pdf"* (in Spanish: *«crea mi CV base a partir de cv/my-cv.pdf»*).
+3. The agent writes `cv/base.md` following the templates, in the language of your original CV, with month and year on every date. It marks anything missing with a tag such as `[CONFIRMAR: start month?]`.
+4. **Review and correct it.** This file is the single source of truth: no CV is tailored until you validate it.
 
-### 4. Escribir tus reglas (opcional)
-Edita `cv/reglas.md`. Ahí van:
-- lo que nunca te interesa (modalidad, sectores, tipos de rol);
-- tu estilo de CV;
-- bullets con orden fijo;
-- las preguntas que no quieres que te hagan.
+### 4. Write your rules (optional)
+Edit `cv/reglas.md`. It holds:
+- what never interests you (work mode, industries, role types);
+- your CV style;
+- bullets that must keep a fixed position;
+- questions you don't want to be asked.
 
-Estas reglas mandan sobre las generales del agente.
+These rules override the agent's general rules. The examples inside `<!-- -->` comments are ignored.
 
-### 5. Probar en local
-Pide una de estas dos cosas:
-- *«Busca ofertas de product manager en México de los últimos 7 días»*. Claude te devuelve una tabla con el fit y los enlaces.
-- *«Adapta mi CV a https://www.linkedin.com/jobs/view/…»*.
+### 5. Try it locally
+Ask for one of these:
+- *"Find product manager jobs in Mexico from the last 7 days."* Claude returns a table with the fit and the links.
+- *"Tailor my CV to https://www.linkedin.com/jobs/view/…"*
 
-Para cada oferta, el agente crea `postulaciones/<fecha>-<empresa>-<rol>/` con la oferta, el análisis y **sus preguntas**. Respóndelas y entonces genera `cv.md` y el PDF validado. Tus respuestas se guardan en `cv/banco-de-hechos.md` para no volver a preguntarlas.
+For each offer, the agent creates `postulaciones/<date>-<company>-<role>/` with the offer, the analysis and **its questions**. Answer them, and it then writes `cv.md` and the validated PDF. Your answers are saved to `cv/banco-de-hechos.md` so you're never asked twice.
 
-### 6. Desplegar el conector (para «Buscar hoy»)
+### 6. Deploy the connector (for "Buscar hoy")
 ```bash
 cd postulaciones-api
 vercel login
-vercel link                              # crea el proyecto en tu cuenta
+vercel link                              # creates the project in your account
 ```
-1. En el dashboard de Vercel, entra al proyecto y conecta **Upstash for Redis** desde **Storage / Marketplace**. Eso crea `KV_REST_API_URL` y `KV_REST_API_TOKEN`.
-2. Define el token del conector y, si quieres, el de Apify. Mira `postulaciones-api/.env.example`.
+1. In the Vercel dashboard, open the project and connect **Upstash for Redis** from **Storage / Marketplace**. This creates `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+2. Set the connector token and, optionally, the Apify token. See `postulaciones-api/.env.example`.
    ```bash
-   python3 -c "import secrets; print(secrets.token_urlsafe(32))"   # genera el token
-   vercel env add MCP_TOKEN production                             # pégalo aquí
-   vercel env add APIFY_TOKEN production                           # opcional
+   python3 -c "import secrets; print(secrets.token_urlsafe(32))"   # generates the token
+   vercel env add MCP_TOKEN production                             # paste it here
+   vercel env add APIFY_TOKEN production                           # optional
    ```
-3. Despliega. El script copia el parser y corre las pruebas antes de subir:
+3. Deploy. The script copies the parser and runs the tests before uploading:
    ```bash
    ./desplegar.sh
    ```
 
-Tu conector queda en `https://<tu-proyecto>.vercel.app/mcp/<MCP_TOKEN>`. Guárdalo en `.secrets/` y no lo compartas.
+Your connector lives at `https://<your-project>.vercel.app/mcp/<MCP_TOKEN>`. Keep it in `.secrets/` and don't share it.
 
-### 7. Añadir el conector en claude.ai
-En claude.ai, ve a **Settings → Connectors → Add custom connector** y llénalo así:
-- **Nombre:** exactamente **Postulaciones**.
-- **URL:** la del paso anterior.
+### 7. Add the connector in claude.ai
+In claude.ai, go to **Settings → Connectors → Add custom connector** and fill it in:
+- **Name:** exactly **Postulaciones**.
+- **URL:** the one from the previous step.
 
-### 8. Montar tu tablero
-En Claude Code pide *«monta mi tablero»*. La skill `montar-tablero`:
-1. publica el tablero como artifact privado y declara su base de datos, el conector y el chat;
-2. te pregunta tus puestos objetivo, ubicación, modalidad y descartes;
-3. te muestra el **perfil**, los **criterios de fit** y los **filtros de búsqueda** que propone, y solo los guarda cuando los apruebas;
-4. si quieres, crea en Drive la carpeta «Búsqueda de empleo/CVs»;
-5. guarda el slug del tablero en `cv/tablero.json` y te da el enlace.
+### 8. Set up your board
+In Claude Code, ask *"set up my board"* (*«monta mi tablero»*). The `montar-tablero` skill:
+1. publishes the board as a private artifact and declares its database, the connector and the chat;
+2. asks for your target roles, location, work mode and deal-breakers;
+3. shows you the **profile**, **fit criteria** and **search filters** it proposes, and saves them only after you approve;
+4. optionally creates the "Búsqueda de empleo/CVs" folder in Google Drive;
+5. saves the board's id in `cv/tablero.json` and gives you the link.
 
-### 9. Uso diario
-1. En el tablero, **«Buscar hoy»** corre tus filtros. Las ofertas nuevas salen en «Por día» con su fit estimado.
-2. **Elige** las que te interesan. Pasan a «Por aplicar».
-3. **«Pedir CV»** en el detalle de la oferta, con una nota si quieres. También puedes pedirlo en el chat del tablero.
-4. En Claude Code: **«atiende las solicitudes del tablero»**.
-5. Responde las preguntas del agente. El CV se genera, se sube a Drive y aparece en la tarjeta.
-6. Postula en LinkedIn o en la web de la empresa y mueve la tarjeta («Aplicación subida», «En proceso»…).
-7. **«Revisar vigencia»** marca las ofertas que ya cerraron.
+### 9. Daily use
+The board's interface is in Spanish; English glosses are in parentheses.
+1. On the board, **«Buscar hoy»** (search today) runs your filters. New offers show up under «Por día» (by day) with an estimated fit.
+2. **Pick** the ones you like. They move to «Por aplicar» (to apply).
+3. Click **«Pedir CV»** (request CV) in the offer details, with an optional note. You can also ask in the board's chat.
+4. In Claude Code, say **"handle the board requests"** (*«atiende las solicitudes del tablero»*).
+5. Answer the agent's questions. The CV is generated, uploaded to Drive and attached to the card.
+6. Apply on LinkedIn or the company's site and move the card («Aplicación subida» = applied, «En proceso» = interviewing…).
+7. **«Revisar vigencia»** (check status) flags offers that have closed.
 
-## Estructura
+## Structure
 
 ```
-.claude/agents/jobresearch.md        agente principal
+.claude/agents/jobresearch.md        main agent
 .claude/skills/                      resume-builder · scrapling · montar-tablero · solicitudes-tablero
 scripts/                             linkedin_jobs.py · cv_pdf.py
-templates/                           plantilla y estilo del CV · ejemplos de base, banco y reglas
-tablero/postulaciones.html           el tablero (artifact)
-postulaciones-api/                   conector MCP para Vercel
-tests/                               pruebas sin red · tests/tablero: pruebas del tablero en navegador
-diagramas/flujo-cv.html              diagrama del flujo
-cv/ ofertas/ postulaciones/ .secrets/   ← privados (los crea instalar.sh; nunca se suben)
+templates/                           CV template and style · examples of base CV, fact bank and rules
+tablero/postulaciones.html           the board (artifact)
+postulaciones-api/                   MCP connector for Vercel
+tests/                               offline tests · tests/tablero: board tests in a browser
+diagramas/flujo-cv.html              workflow diagram
+cv/ ofertas/ postulaciones/ .secrets/   ← private (created by instalar.sh; never committed)
 ```
 
-## Pruebas
+## Tests
 ```bash
-.venv/bin/python tests/run_all.py          # parser de LinkedIn, filtros, cola, conector y reglas de bullets
-.venv/bin/python tests/tablero/correr.py   # el tablero en un navegador, con datos ficticios
+.venv/bin/python tests/run_all.py          # LinkedIn parser, filters, queue, connector and bullet rules
+.venv/bin/python tests/tablero/correr.py   # the board in a browser, with fictitious data
 ```
-Las pruebas usan empresas y ofertas ficticias.
+The tests use fictitious companies and offers.
 
-## Límites y avisos
+## Limits and warnings
 
-- **LinkedIn.** Sus términos restringen el scraping. Este kit usa solo las páginas públicas, sin cuenta, y a bajo volumen:
-  - 20–40 s entre peticiones y 50 al día;
-  - pausas automáticas ante un 429 o un 999;
-  - no quites esos límites.
+- **LinkedIn.** Its terms restrict scraping. This kit only uses public pages, without an account, at low volume:
+  - 20–40 s between requests and 50 per day;
+  - automatic pauses on a 429 or 999 response;
+  - don't remove these limits.
 
-  Úsalo para tu búsqueda personal y bajo tu responsabilidad.
-- **Plantillas avanzadas de Scrapling (uso opcional).** La skill `scrapling` incluye, tal como la publicó su autor:
-  - `templates/session_login.py` para sesiones con login;
-  - `templates/stealth_cloudflare.py` para páginas protegidas por Cloudflare;
-  - `references/cookie-vault.md` para guardar cookies.
+  Use it for your personal job search and at your own risk.
+- **Advanced Scrapling templates (optional).** The `scrapling` skill includes, as published by its author:
+  - `templates/session_login.py` for logged-in sessions;
+  - `templates/stealth_cloudflare.py` for Cloudflare-protected pages;
+  - `references/cookie-vault.md` for storing cookies.
 
-  Ninguna parte del kit las usa: la búsqueda en LinkedIn va sin cuenta y el agente tiene prohibido saltarse bloqueos o verificaciones. Si decides usarlas, es bajo tu responsabilidad y respetando los términos de uso de cada web.
+  No part of the kit uses them: the LinkedIn search runs without an account, and the agent is instructed never to bypass blocks or verifications. If you choose to use them, you do so at your own risk and in line with each site's terms of use.
 
-  **Advertencia:** usarlas con LinkedIn va contra sus términos y puede llevar a que restrinjan o bloqueen tu cuenta o tu IP.
-- **IP de Vercel.** LinkedIn la bloquea antes que la de tu equipo, así que el conector hace pocas peticiones por corrida.
-- **Apify.** El plan B corre el actor `valig/linkedin-jobs-scraper`. Tiene un tope de 150 corridas al mes y USD 0.05 por corrida (`APIFY_TOPE_MES` y `APIFY_MAX_USD` en `postulaciones-api/api/_conector.py`).
-- **Valores por defecto para México.** Los cambias en el código:
-  - ubicación «Mexico» en los filtros;
-  - presupuesto diario que se reinicia a medianoche de Ciudad de México (`TZ` en `_conector.py`);
-  - papel carta para ofertas de México y EE. UU.
-- **Revisa siempre el CV antes de enviarlo.** El agente valida formato y reglas, pero la responsabilidad de lo que afirmas es tuya.
+  **Warning:** using them on LinkedIn goes against its terms and may get your account or IP restricted or blocked.
+- **Vercel IP.** LinkedIn blocks it sooner than your home connection, so the connector makes few requests per run.
+- **Apify.** The fallback runs the `valig/linkedin-jobs-scraper` actor. It is capped at 150 runs a month and USD 0.05 per run (`APIFY_TOPE_MES` and `APIFY_MAX_USD` in `postulaciones-api/api/_conector.py`).
+- **Defaults for Mexico.** You can change them in the code:
+  - "Mexico" as the location in filters;
+  - the daily budget resets at midnight Mexico City time (`TZ` in `_conector.py`);
+  - letter paper for offers in Mexico and the US.
+- **Always review your CV before sending it.** The agent validates format and rules, but you are responsible for what you claim.
 
-## Créditos y licencia
+## Credits and license
 
 - [MIT](LICENSE).
-- La skill `scrapling` conserva su propia licencia (MIT) y usa [Scrapling](https://github.com/D4Vinci/Scrapling).
-- La fórmula XYZ es de Laszlo Bock (Google). Las fuentes de las reglas de redacción están en `.claude/skills/resume-builder/references/`.
+- The `scrapling` skill keeps its own license (MIT) and uses [Scrapling](https://github.com/D4Vinci/Scrapling).
+- The XYZ formula comes from Laszlo Bock (Google). The sources for the writing rules are in `.claude/skills/resume-builder/references/`.
