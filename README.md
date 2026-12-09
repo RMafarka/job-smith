@@ -26,9 +26,7 @@ The CV only uses facts from your base CV or answers you confirmed. If something 
 - **For the board:** a claude.ai plan with artifacts and custom connectors. To search from the board you also need free [Vercel](https://vercel.com) and Upstash Redis accounts.
 - **Optional:** Google Drive connected in claude.ai to store PDFs, and [Apify](https://apify.com) as a fallback when LinkedIn pauses requests.
 
-## Getting started
-
-### 1. Install
+## Install
 
 ```bash
 git clone https://github.com/RMafarka/job-smith.git
@@ -36,9 +34,9 @@ cd job-smith
 ./instalar.sh
 ```
 
-#### Deploy the connector (optional)
+### Deploy the connector (optional)
 
-You only need it to search offers from the board (step 4).
+You only need it to search offers from the board.
 
 ```bash
 cd postulaciones-api
@@ -56,12 +54,18 @@ vercel login && vercel link
 
 Your connector URL is `https://<your-project>.vercel.app/mcp/<MCP_TOKEN>`. Treat it like a password.
 
-### 2. Create your base CV
+## How to use it
+
+### 1. Create your base CV
 
 Copy your CV to `cv/` (or your LinkedIn profile saved as PDF), open Claude Code with `claude`, and ask:
 > create my base CV from cv/my-cv.pdf
 
 Review `cv/base.md` and fill in what the agent marks as missing. Every tailored CV is built from it.
+
+### 2. Set your preferences
+
+Write your personal preferences in `cv/reglas.md`: deal-breakers, CV style, and questions you don't want asked. They override the agent's defaults. The installer creates the file with commented examples.
 
 ### 3. Tailor your first CV
 
@@ -71,14 +75,12 @@ Answer the agent's questions. Your PDF lands in `postulaciones/`.
 
 ### 4. Set up your board (optional)
 
-1. Add the connector you deployed in step 1 in claude.ai under **Settings → Connectors**, named exactly **Postulaciones**.
+1. Add the connector you deployed during installation in claude.ai under **Settings → Connectors**, named exactly **Postulaciones**.
 2. In Claude Code, ask: *set up my board*.
 
 ### 5. Daily use
 
 On the board, click **«Buscar hoy»** (search today), pick the offers you like and click **«Pedir CV»** (request CV). Then tell Claude Code: *handle the board requests*.
-
-**Tip:** write your personal preferences in `cv/reglas.md`: deal-breakers, CV style, and questions you don't want asked. They override the agent's defaults.
 
 ## What's included
 
