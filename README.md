@@ -5,7 +5,7 @@
 **Your job search, forged with Claude Code:** LinkedIn job offers, a CV tailored to every opening, and a board to track your applications.
 
 - Searches LinkedIn job offers without logging in.
-- Analyzes each offer against your CV and asks you about anything missing.
+- Gives each offer a realistic fit against your CV and asks you about anything missing.
 - Writes a tailored, ATS-friendly PDF CV without inventing anything.
 - Builds your own private board on claude.ai to track your applications.
 
@@ -18,7 +18,11 @@
   <img src="docs/how-it-works-light.svg" width="100%" alt="How Job-smith works in six steps: 1. your CV (PDF, DOCX or LinkedIn export); 2. a base CV you review once; 3. find offers on LinkedIn's public pages at a low pace; 4. fit analysis, where the agent asks what's missing; 5. a tailored ATS-ready PDF with nothing invented; 6. track every application on your board. Your answers go to a fact bank, so you're never asked twice.">
 </picture>
 
-The CV only uses facts from your base CV or answers you confirmed. If something is missing, the agent asks before writing.
+> [!IMPORTANT]
+> **The idea: nothing invented, and a realistic fit.**
+> - The CV only uses facts from your base CV or answers you confirmed; if something is missing, the agent asks first. It never raises your seniority or adds keywords you can't back up.
+> - Every offer gets a 0–100 % fit, weighted toward the must-haves. Below 50 %, the agent says so plainly and tells you whether it's worth applying.
+> - Gaps stay out of the CV. The analysis lists them, with an honest way to address them in the interview.
 
 ## Requirements
 
