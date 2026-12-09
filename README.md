@@ -26,38 +26,23 @@ The CV only uses facts from your base CV or answers you confirmed. If something 
 
 ## Getting started
 
-**1. Install**
+### 1. Install
+
 ```bash
 git clone https://github.com/RMafarka/job-smith.git
 cd job-smith
 ./instalar.sh
 ```
 
-**2. Create your base CV**
-Copy your CV to `cv/` (or your LinkedIn profile saved as PDF), open Claude Code with `claude`, and ask:
-> create my base CV from cv/my-cv.pdf
+#### Deploy the connector (optional)
 
-Review `cv/base.md` and fill in what the agent marks as missing. Every tailored CV is built from it.
-
-**3. Tailor your first CV**
-> Tailor my CV to https://www.linkedin.com/jobs/view/…
-
-Answer the agent's questions. Your PDF lands in `postulaciones/`.
-
-**4. Set up your board (optional)**
-1. Deploy the connector to Vercel (see below) and add it in claude.ai under **Settings → Connectors**, named exactly **Postulaciones**.
-2. In Claude Code, ask: *set up my board*.
-
-**5. Daily use**
-On the board, click **«Buscar hoy»** (search today), pick the offers you like and click **«Pedir CV»** (request CV). Then tell Claude Code: *handle the board requests*.
-
-<details>
-<summary><b>Deploying the connector</b></summary>
+You only need it to search offers from the board (step 4).
 
 ```bash
 cd postulaciones-api
 vercel login && vercel link
 ```
+
 1. In the Vercel dashboard, connect **Upstash for Redis** to the project (Storage → Marketplace).
 2. Add a secret token, and optionally your Apify token:
    ```bash
@@ -68,7 +53,28 @@ vercel login && vercel link
 3. Deploy with `./desplegar.sh`.
 
 Your connector URL is `https://<your-project>.vercel.app/mcp/<MCP_TOKEN>`. Treat it like a password.
-</details>
+
+### 2. Create your base CV
+
+Copy your CV to `cv/` (or your LinkedIn profile saved as PDF), open Claude Code with `claude`, and ask:
+> create my base CV from cv/my-cv.pdf
+
+Review `cv/base.md` and fill in what the agent marks as missing. Every tailored CV is built from it.
+
+### 3. Tailor your first CV
+
+> Tailor my CV to https://www.linkedin.com/jobs/view/…
+
+Answer the agent's questions. Your PDF lands in `postulaciones/`.
+
+### 4. Set up your board (optional)
+
+1. Add the connector you deployed in step 1 in claude.ai under **Settings → Connectors**, named exactly **Postulaciones**.
+2. In Claude Code, ask: *set up my board*.
+
+### 5. Daily use
+
+On the board, click **«Buscar hoy»** (search today), pick the offers you like and click **«Pedir CV»** (request CV). Then tell Claude Code: *handle the board requests*.
 
 **Tip:** write your personal preferences in `cv/reglas.md`: deal-breakers, CV style, and questions you don't want asked. They override the agent's defaults.
 
