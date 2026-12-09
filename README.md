@@ -2,6 +2,8 @@
 
 <img src="docs/version.svg" height="24" alt="v1.0 · for my cc friend with ♥">
 
+##
+
 **Your job search, forged with Claude Code:** LinkedIn job offers, a CV tailored to every opening, and a board to track your applications.
 
 - Searches LinkedIn job offers without logging in.
@@ -11,6 +13,7 @@
 
 > **Language note.** The kit was built for Spanish-speaking job markets, with defaults for Mexico. The agent and skill instructions, templates and board interface are in Spanish. Claude follows them in any language, so you can talk to it in English and get English CVs for English-language offers.
 
+##
 ## How it works
 
 <picture>
@@ -24,12 +27,14 @@
 > - Every offer gets a 0–100 % fit, weighted toward the must-haves. Below 50 %, the agent says so plainly and tells you whether it's worth applying.
 > - Gaps stay out of the CV. The analysis lists them, with an honest way to address them in the interview.
 
+##
 ## Requirements
 
 - macOS or Linux, [Claude Code](https://claude.com/claude-code) and Python 3.12+ (or [uv](https://docs.astral.sh/uv/), which installs it for you).
 - **For the board:** a claude.ai plan with artifacts and custom connectors. To search from the board you also need free [Vercel](https://vercel.com) and Upstash Redis accounts.
 - **Optional:** Google Drive connected in claude.ai to store PDFs, and [Apify](https://apify.com) as a fallback when LinkedIn pauses requests.
 
+##
 ## Install
 
 ### Option 1: from your terminal
@@ -69,6 +74,7 @@ vercel login && vercel link
 
 Your connector URL is `https://<your-project>.vercel.app/mcp/<MCP_TOKEN>`. Treat it like a password.
 
+##
 ## How to use it
 
 ### 1. Create your base CV
@@ -111,6 +117,7 @@ On the board, click **«Buscar hoy»** (search today), pick the offers you like 
 | `tablero/postulaciones.html` | The board: kanban, daily offers, CV versions and a chat with Claude. |
 | `postulaciones-api/` | MCP connector for Vercel, with Apify as a fallback. |
 
+##
 ## Does it work?
 
 Yes. All of these replies came in **a single week of use**: one interview confirmed, two invitations to a first call and a recruiter reaching out on LinkedIn. Names, companies and links are hidden.
@@ -123,18 +130,21 @@ Yes. All of these replies came in **a single week of use**: one interview confir
 
 <img src="docs/evidence/reply-4.png" width="350" alt="LinkedIn message in Spanish from a recruiter about a Sr Product Manager role in a Consumer Electronics team">
 
+##
 ## Privacy
 
 - Your CV, answers, searches, applications and tokens stay in `cv/`, `ofertas/`, `postulaciones/` and `.secrets/`, which are git-ignored.
 - Your board is a private artifact in your claude.ai account. This repository only ships the empty page.
 - Before publishing a fork, check `git status` to make sure nothing private shows up.
 
+##
 ## Tests
 ```bash
 .venv/bin/python tests/run_all.py          # offline tests
 .venv/bin/python tests/tablero/correr.py   # the board in a browser, with fictitious data
 ```
 
+##
 ## Limits and warnings
 
 - **LinkedIn** restricts scraping. The kit only reads public pages, without an account, at low volume (20–40 s between requests, 50 a day, automatic pauses). Use it for your personal search, at your own risk.
@@ -142,6 +152,7 @@ Yes. All of these replies came in **a single week of use**: one interview confir
 - **Defaults for Mexico** (location, time zone, letter paper) can be changed in the code.
 - **Review every CV before sending it.** You are responsible for what you claim.
 
+##
 ## Credits and license
 
 [MIT](LICENSE). The `scrapling` skill keeps its own MIT license and uses [Scrapling](https://github.com/D4Vinci/Scrapling). The XYZ formula comes from Laszlo Bock (Google).
