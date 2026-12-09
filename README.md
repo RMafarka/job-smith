@@ -1,4 +1,6 @@
-# Job-smith
+# <img src="docs/icon.svg" width="64" height="64" align="middle" alt=""> Job-smith
+
+**v1.0** · *for my cc friend with <3*
 
 **Your job search, forged with Claude Code:** LinkedIn job offers, a CV tailored to every opening, and a board to track your applications.
 
