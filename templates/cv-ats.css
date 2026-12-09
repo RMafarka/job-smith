@@ -1,0 +1,28 @@
+/* CV optimizado para ATS: una columna, texto real, sin tablas, iconos, colores ni fondos.
+   Los márgenes de página los fija cv_pdf.py. */
+html { -webkit-print-color-adjust: economy; }
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.35;
+  color: #000;
+  margin: 0;
+}
+h1 { font-size: 20pt; font-weight: 700; margin: 0 0 2pt; }
+h1 + p { font-size: 12pt; font-weight: 700; margin: 0 0 2pt; }   /* título profesional */
+h1 + p + p { margin: 0 0 6pt; }                                    /* línea de contacto */
+h2 {
+  font-size: 12pt;
+  font-weight: 700;
+  margin: 12pt 0 4pt;
+  padding-bottom: 2pt;
+  border-bottom: 0.75pt solid #000;
+  break-after: avoid;
+}
+h3 { font-size: 10.5pt; font-weight: 700; margin: 8pt 0 0; break-after: avoid; }
+p { margin: 0 0 4pt; }
+p.meta { font-style: italic; margin: 0 0 2pt; break-after: avoid; }
+ul { margin: 2pt 0 6pt; padding-left: 14pt; }
+li { margin: 0 0 2pt; break-inside: avoid; }
+a { color: #000; text-decoration: none; }
+strong { font-weight: 700; }

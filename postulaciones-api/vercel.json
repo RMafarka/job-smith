@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/mcp/:token", "destination": "/api/mcp?k=:token" }
+  ],
+  "functions": {
+    "api/mcp.py": { "maxDuration": 60 }
+  }
+}

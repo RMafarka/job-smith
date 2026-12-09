@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flujo de cada CV</title>
+<meta name="claude:search" content="Diagrama de flujo del proceso para armar un CV a medida, desde el pedido en un tablero de postulaciones hasta el PDF validado en Drive. Muestra en tres carriles quién hace cada paso (tú, Claude y lo automático), las preguntas cuando faltan datos y el chequeo que bloquea errores. Es un diagrama de carriles (swimlane) o mapa de proceso sobre fondo azul marino.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a process map for one person, calm and exact
+   IDEA an atlas plate: three lanes on one shared axis, one route through its stations
+   PICTURE the swimlane flowchart itself, full width, drawn at the pane's real size
+   COLOUR deep sea ground, signal pink for you, sky for Claude, white for the automatic part
+   TYPE Hanken Grotesk 300 large title + Hanken Grotesk text
+   LAYOUT title band, then the full-width diagram; below, three columns (blocks, warnings, where rules live); phone: one-column route */
+:root{color-scheme:dark;--bg:#0a2540;--panel:#103258;--ink:#f4f8fc;--mute:#bed1e4;--sky:#8fd3ff;--pink:#ff5c8a;--line:#d6e8f7}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{padding-bottom:12px}
+h1{font-weight:300;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+.lede{font-size:17px;color:var(--mute);max-width:64ch;margin:0}
+.lede b{color:var(--ink);font-weight:600}
+.k{display:inline-block;width:.7em;height:.7em;border-radius:2px;margin-right:.3em;vertical-align:.02em}
+figure{margin:0}
+.fig{position:relative;min-height:340px}
+.fig svg{display:block;width:100%;height:auto}
+figcaption{color:var(--mute);font-size:15px;margin-top:14px;max-width:70ch}
+.nd{fill:var(--panel);stroke-width:1.6}
+.nt{font:700 15px "Hanken Grotesk",system-ui,sans-serif;fill:#fff;text-anchor:middle}
+.ns{font:400 13.5px "Hanken Grotesk",system-ui,sans-serif;fill:#c9dbec;text-anchor:middle}
+.ch{font:700 13px "Hanken Grotesk",system-ui,sans-serif;text-anchor:middle}
+.lh{font:700 18px "Hanken Grotesk",system-ui,sans-serif;text-anchor:middle}
+.ls{font:400 13px "Hanken Grotesk",system-ui,sans-serif;fill:var(--mute);text-anchor:middle}
+.ed{fill:none;stroke:var(--line);stroke-width:1.6}
+.dash{stroke-dasharray:6 5}
+.el{font:600 13px "Hanken Grotesk",system-ui,sans-serif;fill:#fff;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.low{border-top:1px solid rgba(214,232,247,.18)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:28px 40px}
+h2{font-size:20px;line-height:1.2;font-weight:700;margin:0 0 12px}
+ul{margin:0;padding-left:1.1em}
+li{margin:0 0 8px}
+.err li::marker{color:var(--pink)}
+.warn li::marker{color:var(--sky)}
+dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px}
+dt{color:var(--mute)}
+dd{margin:0}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;overflow-wrap:anywhere}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <h1>Así se arma cada CV</h1>
+    <p class="lede">De la tarjeta del tablero al PDF en Drive. <b><span class="k" style="background:var(--pink)"></span>Tú</b> pides y respondes, <b><span class="k" style="background:var(--sky)"></span>Claude</b> analiza y escribe, y el chequeo <b><span class="k" style="background:#fff"></span>automático</b> no deja pasar un CV que rompa las reglas.</p>
+  </div>
+</header>
+
+<main>
+  <section class="band" style="padding-top:12px">
+    <div class="wrap">
+      <figure>
+        <div class="fig" id="fig">
+          <svg id="flow" role="img" aria-label="Diagrama de flujo en tres carriles: tú pides el CV y respondes las preguntas, Claude analiza la oferta y escribe el CV, y el chequeo automático genera el PDF, bloquea los errores y lo sube a Drive."></svg>
+        </div>
+        <figcaption>Si falta un dato, Claude pregunta antes de escribir. Si el chequeo encuentra un error, el CV vuelve a «Escribe el CV» hasta que pasa; los avisos se corrigen o se justifican en el análisis.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band low">
+    <div class="wrap cols">
+      <div class="err">
+        <h2>El chequeo bloquea el PDF si encuentra</h2>
+        <ul>
+          <li>Una herramienta nombrada dentro de un bullet</li>
+          <li>Un cliché: «passionate», «results-driven», «orientado a resultados»…</li>
+          <li>Un Summary de más de 75 palabras</li>
+          <li>Un bullet que empieza con verbo débil: «Responsible for», «Helped»…</li>
+          <li>Flechas, «~» o «≈» en lugar de palabras</li>
+          <li>En español, gerundios como «, logrando…»</li>
+          <li>Datos pendientes como [MÉTRICA?], más de 2 páginas, o nombre, contacto o secciones que el ATS no lee</li>
+        </ul>
+      </div>
+      <div class="warn">
+        <h2>Avisa, para corregir o justificar</h2>
+        <ul>
+          <li>Un bullet sin cifra o sin el «cómo»</li>
+          <li>Más de 2 líneas o más de 2 cifras en un bullet</li>
+          <li>«$» sin MXN o USD, o un bullet sin punto final</li>
+          <li>Relleno: «innovative», «various», «etc.»</li>
+          <li>Señales de IA: «not only… but also», la raya «—», pronombres</li>
+          <li>El mismo verbo abriendo dos bullets de un puesto</li>
+          <li>Más bullets de los que admite un puesto</li>
+          <li>Un Summary de más de 5 líneas</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Dónde vive cada cosa</h2>
+        <dl>
+          <dt>Las reglas</dt><dd><code>bullet-writing-guide.md</code></dd>
+          <dt>Los pasos de Claude</dt><dd><code>jobresearch.md</code></dd>
+          <dt>El chequeo</dt><dd><code>cv_pdf.py</code></dd>
+          <dt>Tus datos</dt><dd><code>cv/base.md</code> y <code>banco-de-hechos.md</code></dd>
+          <dt>Cada CV</dt><dd>Su carpeta en <code>postulaciones/</code> y en Drive</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+  const LANES = [
+    {n: 'Tú', s: 'lo que haces', c: '#ff5c8a'},
+    {n: 'Claude', s: 'la conversación de CVs', c: '#8fd3ff'},
+    {n: 'Automático', s: 'tablero, cv_pdf.py y Drive', c: '#ffffff'}
+  ];
+  const N = [
+    {id: 'A', l: 0, t: 'Pides el CV', d: 'Botón «Pedir CV» en la tarjeta de la oferta, con una nota si quieres.'},
+    {id: 'B', l: 2, t: 'Queda la solicitud', d: 'El tablero la guarda como pendiente.'},
+    {id: 'C', l: 0, t: 'Avisas en la conversación de CVs', d: 'Escribes «atiende las solicitudes del tablero».'},
+    {id: 'D', l: 1, t: 'Analiza la oferta', d: 'Requisitos, keywords, fit y valores, con tu CV base, el banco de hechos y las reglas XYZ.'},
+    {id: 'E', l: 1, t: '¿Faltan datos?', d: 'Una cifra, el «cómo» o un requisito.', dec: 1},
+    {id: 'F', l: 0, t: 'Respondes las preguntas', d: 'Un dato por pregunta. Se guardan en el banco de hechos.'},
+    {id: 'G', l: 1, t: 'Escribe el CV', d: 'Fórmula XYZ, sin herramientas en los bullets, título real y Summary de unas 70 palabras.'},
+    {id: 'H', l: 2, t: 'Genera el PDF y lo revisa', d: 'cv_pdf.py: formato ATS, keywords, páginas y reglas de los bullets.'},
+    {id: 'I', l: 2, t: '¿Hay errores?', d: 'Herramienta en un bullet, cliché, Summary largo…', dec: 1},
+    {id: 'J', l: 1, t: 'Corrige o justifica los avisos', d: 'Y escribe el análisis: fit, gaps y la lista de defensa para la entrevista.'},
+    {id: 'K', l: 2, t: 'Sube el PDF a Drive', d: 'Una carpeta por oferta. La solicitud queda «lista» en el tablero.'},
+    {id: 'L', l: 0, t: 'Revisas y postulas', d: 'Postulas a mano y mueves la tarjeta a «Aplicación subida».'}
+  ];
+  const EDGES = [
+    ['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'E'],
+    ['E', 'F', 'sí', 'side'], ['F', 'G'], ['E', 'G', 'no', 'skip'],
+    ['G', 'H'], ['H', 'I'], ['I', 'G', 'sí: corrige y repite', 'loop'], ['I', 'J', 'no'],
+    ['J', 'K'], ['K', 'L']
+  ];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const wrap = (s, max) => {
+    const out = [];
+    let cur = '';
+    for (const w of s.split(' ')) {
+      if (cur && (cur + ' ' + w).length > max) { out.push(cur); cur = w; }
+      else cur = cur ? cur + ' ' + w : w;
+    }
+    if (cur) out.push(cur);
+    return out;
+  };
+  const fig = document.getElementById('fig');
+  const svg = document.getElementById('flow');
+  let lastW = 0;
+
+  const draw = () => {
+    const W = Math.round(fig.clientWidth);
+    if (!W || W === lastW) return;
+    lastW = W;
+    const wide = W >= 760, m = 6;
+    const laneW = (W - 2 * m) / 3;
+    const leftCh = 104, rightCh = 36;
+    const bw = wide ? Math.min(laneW - 56, 300) : Math.min(W - 2 * m - leftCh - rightCh, 440);
+    const xN = W / 2 + (leftCh - rightCh) / 2;
+    const cx = l => wide ? m + laneW * (l + 0.5) : xN;
+    const LH1 = 19, LH2 = 18, gap = wide ? 30 : 40;
+    const P = {}, laneBottom = [0, 0, 0];
+    let prev = null;
+
+    for (const n of N) {
+      const tip = n.dec ? 24 : 0;
+      const inner = bw - 28 - 2 * tip;
+      const tl = wrap(n.t, Math.max(8, Math.floor(inner / (15 * 0.58))));
+      const dl = wrap(n.d, Math.max(8, Math.floor(inner / (13.5 * 0.53))));
+      const chip = wide ? 0 : 20;
+      const h = 12 + chip + tl.length * LH1 + 4 + dl.length * LH2 + 10;
+      let y = wide ? 74 : 8;
+      if (prev) {
+        if (!wide || prev.l === n.l) y = prev.y + prev.h + gap;
+        else y = Math.max(prev.y + prev.h + 24 - h / 2, prev.y + prev.h / 2 + 30);
+      }
+      if (wide) y = Math.max(y, laneBottom[n.l] + gap);
+      const p = {...n, x: cx(n.l), y, w: bw, h, tl, dl, chip, tip};
+      P[n.id] = p;
+      laneBottom[n.l] = y + h;
+      prev = p;
+    }
+    const H = Math.ceil(Math.max(...Object.values(P).map(p => p.y + p.h))) + 18;
+
+    const L = p => [p.x - p.w / 2, p.y + p.h / 2];
+    const R = p => [p.x + p.w / 2, p.y + p.h / 2];
+    const B = p => [p.x, p.y + p.h];
+    let edges = '', labels = '', nodes = '', lanes = '';
+    const lab = (x, y, t, a = 'start') => { labels += `<text class="el" x="${x}" y="${y}" text-anchor="${a}">${esc(t)}</text>`; };
+
+    for (const [f, t, label, kind] of EDGES) {
+      const a = P[f], b = P[t];
+      let d, dash = false;
+      if (kind === 'loop') {
+        dash = true;
+        if (wide) {
+          const xr = a.x + a.w / 2 + 16;
+          d = `M${R(a)}H${xr}V${b.y + b.h / 2}H${b.x + b.w / 2}`;
+          lab(m + laneW * 2 + 14, b.y + b.h / 2 - 8, label);
+        } else {
+          const xl = a.x - a.w / 2 - 18;
+          d = `M${L(a)}H${xl}V${b.y + b.h / 2}H${b.x - b.w / 2}`;
+          const my = (a.y + a.h / 2 + b.y + b.h / 2) / 2 - 14;
+          ['sí:', 'corrige', 'y repite'].forEach((s, i) => lab(xl - 8, my + i * 17, s, 'end'));
+        }
+      } else if (kind === 'side' && wide) {
+        d = `M${L(a)}H${b.x}V${b.y}`;
+        lab(a.x - a.w / 2 - 8, a.y + a.h / 2 - 8, label, 'end');
+      } else if (kind === 'skip' && !wide) {
+        const xr = a.x + a.w / 2 + 18;
+        d = `M${R(a)}H${xr}V${b.y + b.h / 2}H${b.x + b.w / 2}`;
+        lab(a.x + a.w / 2 + 4, a.y + a.h / 2 - 8, label);
+      } else if (!wide || a.l === b.l) {
+        d = `M${B(a)}V${b.y}`;
+        if (label) lab(a.x + 8, a.y + a.h + 16, label);
+      } else {
+        const toRight = b.x > a.x;
+        d = `M${B(a)}V${b.y + b.h / 2}H${toRight ? b.x - b.w / 2 : b.x + b.w / 2}`;
+        if (label) lab(a.x + 8, a.y + a.h + 16, label);
+      }
+      edges += `<path class="${dash ? 'ed dash' : 'ed'}" d="${d}" marker-end="url(#ah)"/>`;
+    }
+
+    for (const p of Object.values(P)) {
+      const c = LANES[p.l].c, x0 = p.x - p.w / 2, y0 = p.y;
+      if (p.dec) {
+        const t = Math.min(p.tip, p.h / 2);
+        nodes += `<polygon class="nd" stroke="${c}" points="${x0},${y0 + p.h / 2} ${x0 + t},${y0} ${x0 + p.w - t},${y0} ${x0 + p.w},${y0 + p.h / 2} ${x0 + p.w - t},${y0 + p.h} ${x0 + t},${y0 + p.h}"/>`;
+      } else {
+        nodes += `<rect class="nd" stroke="${c}" x="${x0}" y="${y0}" width="${p.w}" height="${p.h}" rx="10"/>`;
+      }
+      let ty = y0 + 12;
+      if (p.chip) { nodes += `<text class="ch" x="${p.x}" y="${ty + 13}" fill="${c}">${esc(LANES[p.l].n)}</text>`; ty += 20; }
+      p.tl.forEach((s, i) => { nodes += `<text class="nt" x="${p.x}" y="${ty + 15 + i * LH1}">${esc(s)}</text>`; });
+      ty += p.tl.length * LH1 + 4;
+      p.dl.forEach((s, i) => { nodes += `<text class="ns" x="${p.x}" y="${ty + 13 + i * LH2}">${esc(s)}</text>`; });
+    }
+
+    if (wide) {
+      LANES.forEach((ln, i) => {
+        const x = m + laneW * i;
+        lanes += `<rect x="${x + 4}" y="0" width="${laneW - 8}" height="${H}" rx="14" fill="${ln.c}" fill-opacity=".07"/>`
+          + `<text class="lh" x="${x + laneW / 2}" y="30" fill="${ln.c}">${esc(ln.n)}</text>`
+          + `<text class="ls" x="${x + laneW / 2}" y="50">${esc(ln.s)}</text>`;
+      });
+    }
+
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    svg.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#d6e8f7"/></marker></defs>`
+      + lanes + `<g>${edges}</g><g>${nodes}</g><g>${labels}</g>`;
+    fig.style.height = H + 'px';
+  };
+
+  const flowObserver = new ResizeObserver(draw);
+  flowObserver.observe(fig);
+  draw();
+}
+</script>
+</body>
+</html>

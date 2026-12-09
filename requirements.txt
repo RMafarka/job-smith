@@ -1,0 +1,5 @@
+# Entorno local (instalar.sh lo instala en .venv). El conector de Vercel tiene el suyo en postulaciones-api/.
+scrapling[fetchers]==0.5.2   # motor HTTP para LinkedIn y webs de empresas
+playwright==1.65.2           # PDF del CV con Chrome o Chromium
+markdown==3.11.4             # cv.md → HTML
+pypdf==7.2.0                 # validación del PDF

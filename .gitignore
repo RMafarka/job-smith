@@ -1,0 +1,23 @@
+# ── Datos personales: nunca se suben ─────────────────────────────
+cv/
+ofertas/
+postulaciones/
+reports/
+research_notes/
+handoff*.md
+publicacion/
+
+# ── Secretos ─────────────────────────────────────────────────────
+.secrets/
+.env
+.env.*
+!.env.example
+postulaciones-api/.vercel/
+postulaciones-api/api/_linkedin_jobs.py
+
+# ── Entorno ──────────────────────────────────────────────────────
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.claude/settings.local.json

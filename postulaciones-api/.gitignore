@@ -1,0 +1,5 @@
+.vercel
+__pycache__/
+.env*
+!.env.example
+api/_linkedin_jobs.py
