@@ -92,6 +92,18 @@ On the board, click **«Buscar hoy»** (search today), pick the offers you like 
 | `tablero/postulaciones.html` | The board: kanban, daily offers, CV versions and a chat with Claude. |
 | `postulaciones-api/` | MCP connector for Vercel, with Apify as a fallback. |
 
+## Does it work?
+
+Yes. All of these replies came in **a single week of use**: one interview confirmed, two invitations to a first call and a recruiter reaching out on LinkedIn. Names, companies and links are hidden.
+
+![Email inviting the candidate to book a first call for a Product Manager position](docs/evidence/reply-1.png)
+
+![Email confirming an interview for an AI Business Partner & Design Manager position](docs/evidence/reply-2.png)
+
+![Email in Spanish moving an application for Growth Product Manager Sr. forward to a first call with the People team](docs/evidence/reply-3.png)
+
+![LinkedIn message in Spanish from a recruiter about a Sr Product Manager role in a Consumer Electronics team](docs/evidence/reply-4.png)
+
 ## Privacy
 
 - Your CV, answers, searches, applications and tokens stay in `cv/`, `ofertas/`, `postulaciones/` and `.secrets/`, which are git-ignored.
