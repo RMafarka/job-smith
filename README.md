@@ -28,11 +28,22 @@ The CV only uses facts from your base CV or answers you confirmed. If something 
 
 ## Install
 
+### Option 1: from your terminal
+
+Open a terminal in the folder where you keep your projects and run:
+
 ```bash
 git clone https://github.com/RMafarka/job-smith.git
 cd job-smith
 ./instalar.sh
 ```
+
+### Option 2: from Claude Code
+
+Open Claude Code (`claude`) in the folder where you keep your projects and ask:
+> Clone https://github.com/RMafarka/job-smith.git and run its installer
+
+When it finishes, close Claude Code and open it again inside the new folder (`cd job-smith && claude`), so it loads the agent and the skills.
 
 ### Deploy the connector (optional)
 
