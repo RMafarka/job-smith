@@ -11,16 +11,10 @@
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A["Your CV<br/>(PDF or DOCX)"] --> B["Base CV<br/>you review it once"]
-    B --> C["Find offers<br/>on LinkedIn"]
-    C --> D["Fit analysis<br/>+ questions for you"]
-    D --> E["Tailored<br/>ATS PDF"]
-    E --> F["Track it<br/>on your board"]
-    D -.->|your answers are saved| G[("Fact bank")]
-    G -.->|never asked twice| D
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg">
+  <img src="docs/how-it-works-light.svg" width="100%" alt="How Job-smith works in six steps: 1. your CV (PDF, DOCX or LinkedIn export); 2. a base CV you review once; 3. find offers on LinkedIn's public pages at a low pace; 4. fit analysis, where the agent asks what's missing; 5. a tailored ATS-ready PDF with nothing invented; 6. track every application on your board. Your answers go to a fact bank, so you're never asked twice.">
+</picture>
 
 The CV only uses facts from your base CV or answers you confirmed. If something is missing, the agent asks before writing.
 
