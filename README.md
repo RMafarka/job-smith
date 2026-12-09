@@ -96,13 +96,13 @@ On the board, click **«Buscar hoy»** (search today), pick the offers you like 
 
 Yes. All of these replies came in **a single week of use**: one interview confirmed, two invitations to a first call and a recruiter reaching out on LinkedIn. Names, companies and links are hidden.
 
-![Email inviting the candidate to book a first call for a Product Manager position](docs/evidence/reply-1.png)
+<img src="docs/evidence/reply-1.png" width="80%" alt="Email inviting the candidate to book a first call for a Product Manager position">
 
-![Email confirming an interview for an AI Business Partner & Design Manager position](docs/evidence/reply-2.png)
+<img src="docs/evidence/reply-2.png" width="80%" alt="Email confirming an interview for an AI Business Partner &amp; Design Manager position">
 
-![Email in Spanish moving an application for Growth Product Manager Sr. forward to a first call with the People team](docs/evidence/reply-3.png)
+<img src="docs/evidence/reply-3.png" width="80%" alt="Email in Spanish moving an application for Growth Product Manager Sr. forward to a first call with the People team">
 
-![LinkedIn message in Spanish from a recruiter about a Sr Product Manager role in a Consumer Electronics team](docs/evidence/reply-4.png)
+<img src="docs/evidence/reply-4.png" width="350" alt="LinkedIn message in Spanish from a recruiter about a Sr Product Manager role in a Consumer Electronics team">
 
 ## Privacy
 
