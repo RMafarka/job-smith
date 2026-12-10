@@ -78,6 +78,7 @@ with sync_playwright() as p:
     check("Pagosur" in cuerpo and "Por aplicar" in cuerpo, "el modal dice qué vacante y en qué columna")
     check("Se cancela el CV que pediste" in cuerpo, "avisa que cancela el CV pedido")
     check("Vino de una búsqueda" in cuerpo, "avisa que queda descartada en «Por día»")
+    check("no te la vuelven a traer" in cuerpo, "avisa que no volverá a salir en las búsquedas")
     check(writes(pg) == [], "abrir el modal no escribe nada")
     pg.screenshot(path=SHOTS + "/eliminar-1-modal.png")
 
@@ -107,6 +108,10 @@ with sync_playwright() as p:
     check(["delete", "solicitudes/9048050622"] in w, "cancela el CV pedido pendiente")
     check(["update", "busquedas/20261202-1340-senior-product-manager", {"decisiones": {"9048050622": "descartada"}}] in w,
           "la deja descartada en su búsqueda")
+    desc = [x for x in w if x[:2] == ["set", "descartes/9048050622"]]
+    check(len(desc) == 1 and desc[0][2].get("empresa") == "Pagosur" and desc[0][2].get("origen") == "tablero"
+          and desc[0][2].get("motivo") == "Eliminaste su tarjeta del tablero",
+          "la registra en descartes/ (2026-12-10: así no vuelve a salir aunque no venga de una búsqueda)")
     check(not abierto(pg), "el modal se cierra")
     check(pg.query_selector("[data-id='9048050622']") is None, "la tarjeta desaparece")
     check(foco(pg) == "board", "el foco pasa al tablero")
@@ -137,7 +142,8 @@ with sync_playwright() as p:
     pg.wait_for_timeout(400)
     nuevos = writes(pg)[antes:]
     print("writes Bancosur:", json.dumps(nuevos, ensure_ascii=False))
-    check(nuevos == [["delete", "ofertas/gruposur-100200300"]], "solo borra la tarjeta (la solicitud en preparación se queda)")
+    check([x[:2] for x in nuevos] == [["delete", "ofertas/gruposur-100200300"], ["set", "descartes/gruposur-100200300"]],
+          "borra la tarjeta y la registra en descartes/ (la solicitud en preparación se queda)")
 
     # 8. En «Por día» Pagosur queda entre las descartadas
     pg.goto("file://" + PAGE + "#por-dia")

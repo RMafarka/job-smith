@@ -17,7 +17,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PAGE = HERE.parent.parent / "tablero" / "postulaciones.html"
-SUITES = ["probar_tablero.py", "probar_apify.py", "probar_chat.py", "probar_eliminar.py", "probar_repetidas.py"]
+SUITES = ["probar_tablero.py", "probar_apify.py", "probar_chat.py", "probar_eliminar.py", "probar_repetidas.py",
+          "probar_descartes.py"]
 
 todo = "--todo" in sys.argv
 shots = tempfile.mkdtemp(prefix="tablero-capturas-")

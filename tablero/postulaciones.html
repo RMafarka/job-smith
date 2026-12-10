@@ -538,7 +538,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
           <button class="btn small primary" type="button" id="btn-buscar" hidden>Buscar hoy</button>
         </span>
       </div>
-      <p class="help">«Buscar hoy» corre los filtros activos en LinkedIn desde el conector, con el ritmo anti-bloqueo (20–40 s entre peticiones) y en las modalidades que marque cada filtro (por defecto, las tres; sin ninguna marcada, también de todo). En un filtro puedes poner varias búsquedas separadas por comas; cada una se busca por separado (cada búsqueda extra suma peticiones a LinkedIn) y también con sus abreviaturas (senior ↔ sr, junior ↔ jr, product manager ↔ PM, product owner ↔ PO, vice president ↔ VP, user experience ↔ UX), y Claude estima el fit de cada oferta nueva por su título y empresa. Solo trae ofertas que no hayas visto en búsquedas anteriores, y omite las que repiten una vacante que ya tenías (misma empresa y puesto) aunque LinkedIn les dé otro id. Si LinkedIn está en pausa, la búsqueda sigue vía Apify (las mismas ofertas de LinkedIn, traídas desde otra nube, con un tope de corridas al mes). Deja la página abierta hasta que termine; los resultados llegan aquí, agrupados por día.</p>
+      <p class="help">«Buscar hoy» corre los filtros activos en LinkedIn desde el conector, con el ritmo anti-bloqueo (20–40 s entre peticiones) y en las modalidades que marque cada filtro (por defecto, las tres; sin ninguna marcada, también de todo). En un filtro puedes poner varias búsquedas separadas por comas; cada una se busca por separado (cada búsqueda extra suma peticiones a LinkedIn) y también con sus abreviaturas (senior ↔ sr, junior ↔ jr, product manager ↔ PM, product owner ↔ PO, vice president ↔ VP, user experience ↔ UX), y Claude estima el fit de cada oferta nueva por su título y empresa. Solo trae ofertas que no hayas visto en búsquedas anteriores, y omite lo que eliminaste o descartaste y las que repiten una vacante que ya tenías (misma empresa y puesto, o el mismo título muy específico en otra empresa) aunque LinkedIn les dé otro id. Si LinkedIn está en pausa, la búsqueda sigue vía Apify (las mismas ofertas de LinkedIn, traídas desde otra nube, con un tope de corridas al mes). Deja la página abierta hasta que termine; los resultados llegan aquí, agrupados por día.</p>
       <div class="flist" id="flist"></div>
     </section>
     <div id="days" class="daysview"></div>
@@ -673,6 +673,8 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     descs: new Map(),    // descripciones/<jobId>, se piden al abrir el detalle
     detailId: null,
     sols: new Map(),     // solicitudes/<ofertaId>: «Pedir CV» para la conversación de CVs
+    descartes: new Map(), // descartes/<id>: tarjetas eliminadas y vacantes descartadas fuera de «Por día»
+    descListos: false,   // ya llegó la lista de descartes (sin ella «Buscar hoy» traería otra vez lo descartado)
     solEdit: null,       // id de la oferta con el formulario de «Pedir CV» abierto
     solDraft: ""
   };
@@ -909,6 +911,11 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
       if (s && s.estado === "pendiente") {
         extra.push(enqueue("s:" + id, function () { return S.db.doc("solicitudes/" + id).delete(); }).then(function () { S.sols.delete(id); }));
       }
+      // Queda registrada como descartada aunque no venga de una búsqueda: así no vuelve a salir como candidata
+      // nueva, ni con otro id (por la huella).
+      var desc = { id: id, empresa: str(o.empresa), puesto: str(o.puesto), fecha: todayStr(),
+        motivo: "Eliminaste su tarjeta del tablero", origen: "tablero", columna: colOf(o) };
+      extra.push(enqueue("d:" + id, function () { return S.db.doc("descartes/" + id).set(desc); }));
       candidatasDe(id).forEach(function (c) {
         if ((c.b.decisiones || {})[id] === "descartada") return;
         var patch = {}; patch[id] = "descartada";
@@ -958,8 +965,12 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
   function setDecision(b, r, value) {
     if (!writable()) return Promise.resolve(false);
     var patch = {}; patch[r.id] = value;
+    var id = String(r.id);
     return enqueue("b:" + b.id, function () {
       return S.db.doc("busquedas/" + b.id).update({ decisiones: patch });
+    }).then(function () {
+      // Recuperar también la saca de descartes/, si estaba ahí (tarjeta eliminada o descartada fuera del tablero).
+      if (!value && S.descartes.has(id)) return enqueue("d:" + id, function () { return S.db.doc("descartes/" + id).delete(); });
     }).then(function () {
       toast(value ? "Descartaste " + str(r.empresa) : "Recuperaste " + str(r.empresa));
       return true;
@@ -1120,9 +1131,20 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
   // LinkedIn da un id distinto a cada publicación aunque sea el mismo puesto: en otra ciudad (Viajalia),
   // con otra razón social (Holdvex = Vexa) o la copia en LinkedIn de una oferta que entró al tablero
   // desde fuera (Bancosur, por el portal de Grupo Sur). La huella empresa + puesto normalizados las reconoce.
+  // Desde el 2026-12-10 también reconoce la misma vacante publicada por otra empresa (Deltasoft y
+  // Seguros Roble, «RSG - Lead Claims Service Owner»), pero solo si el título es específico: un
+  // «Senior Product Manager» en dos empresas son dos vacantes distintas.
   var ALIAS_EMPRESA = { holdvex: "vexa" };   // ejemplo ficticio (razón social → marca): añade aquí los tuyos
   var ABREV_PUESTO = { sr: "senior", snr: "senior", jr: "junior", pm: "product manager", po: "product owner",
     mgr: "manager", mngr: "manager", vp: "vice president" };
+  // Palabras que no distinguen una vacante de otra. Un título con 3 o más palabras distintas fuera de
+  // esta lista es específico: basta para reconocer la vacante aunque la publique otra empresa.
+  var PALABRAS_COMUNES = new Set(("senior junior product products manager management owner lead leader " +
+    "principal staff director head chief vice president of the and & for in to a an at with on " +
+    "de del la las el los y en para con por i ii iii iv v 1 2 3 4 design designer ux user experience " +
+    "digital technical tech team group global latam latin america expert specialist analyst associate " +
+    "professional gerente gerencia producto productos diseno disenador jefe lider coordinador analista " +
+    "especialista directora subdirector").split(" "));
   function plano(s) {
     return str(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
       .replace(/[^a-z0-9&]+/g, " ").replace(/\s+/g, " ").trim();
@@ -1133,39 +1155,67 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
       .replace(/\s+/g, " ").trim();
     return ALIAS_EMPRESA[e] || e;
   }
-  function huella(empresa, puesto) {
+  function puestoClave(empresa, puesto) {
     var e = empresaClave(empresa);
     var p = " " + plano(str(puesto).replace(/\([^)]*\)|\[[^\]]*\]/g, " ")
       .replace(/\b(ref|req)\s*[#_-]?\s*[a-z0-9-]*\d[a-z0-9-]*/gi, " ")) + " ";
     if (e && p.indexOf(" " + e + " ") === 0) p = p.slice(e.length + 1);   // «Bancosur PM - …»
-    p = p.trim().split(" ").map(function (w) { return ABREV_PUESTO[w] || w; }).join(" ")
+    return p.trim().split(" ").map(function (w) { return ABREV_PUESTO[w] || w; }).join(" ")
       .replace(/\b(mexico city|ciudad de mexico|cdmx|mexico|mx|remote|remoto)\b/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function huella(empresa, puesto) {
+    var e = empresaClave(empresa), p = puestoClave(empresa, puesto);
     return e && p ? e + "|" + p : "";
   }
-  // Huella → la vacante que manda: primero las tarjetas (cualquier columna), luego las descartadas,
-  // luego la primera candidata por revisar. Así cada vacante se muestra una sola vez.
+  function tituloEspecifico(p) {
+    var distintas = new Set(str(p).split(" ").filter(function (w) { return w && !PALABRAS_COMUNES.has(w); }));
+    return distintas.size >= 3 ? p : "";
+  }
+  // descartes/<id>: tarjetas eliminadas y vacantes descartadas fuera de «Por día» (por ejemplo, en la
+  // conversación de CVs). Cuentan como descartadas aunque su búsqueda no lo diga.
+  function fueDescartada(b, id) {
+    id = String(id);
+    return S.descartes.has(id) || !!(b && (b.decisiones || {})[id] === "descartada");
+  }
+  // Índice de las vacantes conocidas, por huella y por título específico. Manda la primera que entra:
+  // las tarjetas (cualquier columna), luego las descartadas, luego la primera candidata por revisar.
+  // Así cada vacante se muestra una sola vez.
+  function registrar(idx, empresa, puesto, v) {
+    var e = empresaClave(empresa), p = puestoClave(empresa, puesto);
+    if (!e || !p) return;
+    if (!idx.huellas.has(e + "|" + p)) idx.huellas.set(e + "|" + p, v);
+    var t = tituloEspecifico(p);
+    if (t && !idx.titulos.has(t)) idx.titulos.set(t, v);
+  }
+  // La vacante conocida que esta repite (otro id, con la misma huella o el mismo título específico), o null.
+  function buscarCopia(idx, empresa, puesto, id) {
+    var e = empresaClave(empresa), p = puestoClave(empresa, puesto);
+    if (!e || !p) return null;
+    id = String(id);
+    var x = idx.huellas.get(e + "|" + p);
+    if (!x || x.id === id) { var t = tituloEspecifico(p); x = t ? idx.titulos.get(t) : null; }
+    return x && x.id !== id ? x : null;
+  }
   function indiceHuellas() {
-    var idx = new Map(), rs = [];
-    function put(h, v) { if (h && !idx.has(h)) idx.set(h, v); }
-    S.offers.forEach(function (o, id) { put(huella(o.empresa, o.puesto), { id: id, tipo: "tablero" }); });
+    var idx = { huellas: new Map(), titulos: new Map() }, rs = [];
+    S.offers.forEach(function (o, id) { registrar(idx, o.empresa, o.puesto, { id: id, tipo: "tablero" }); });
+    S.descartes.forEach(function (d, id) { if (!S.offers.has(id)) registrar(idx, d.empresa, d.puesto, { id: id, tipo: "descartada" }); });
     S.searches.forEach(function (b) {
-      var dec = b.decisiones || {};
       (Array.isArray(b.resultados) ? b.resultados : []).forEach(function (r) {
         if (!r || !r.id) return;
         var id = String(r.id);
-        rs.push({ id: id, h: huella(r.empresa, r.puesto), tipo: S.offers.has(id) ? "tablero" : (dec[id] === "descartada" ? "descartada" : "vista") });
+        rs.push({ id: id, r: r, tipo: S.offers.has(id) ? "tablero" : (fueDescartada(b, id) ? "descartada" : "vista") });
       });
     });
     ["tablero", "descartada", "vista"].forEach(function (t) {
-      rs.forEach(function (x) { if (x.tipo === t) put(x.h, { id: x.id, tipo: t }); });
+      rs.forEach(function (x) { if (x.tipo === t) registrar(idx, x.r.empresa, x.r.puesto, { id: x.id, tipo: t }); });
     });
     return idx;
   }
-  // La vacante de la que esta candidata es copia (otro id, misma huella), o null.
+  // La vacante de la que esta candidata es copia, o null.
   function copiaDe(r, idx) {
     if (!r || !r.id || S.offers.has(String(r.id))) return null;
-    var x = idx.get(huella(r.empresa, r.puesto));
-    return x && x.id !== String(r.id) ? x : null;
+    return buscarCopia(idx, r.empresa, r.puesto, r.id);
   }
 
   function pendingCount() {
@@ -1173,7 +1223,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     S.searches.forEach(function (b) {
       var dec = b.decisiones || {};
       (Array.isArray(b.resultados) ? b.resultados : []).forEach(function (r) {
-        if (r && r.id && !S.offers.has(r.id) && dec[r.id] !== "descartada" && !copiaDe(r, idx)) n++;
+        if (r && r.id && !S.offers.has(r.id) && !fueDescartada(b, r.id) && !copiaDe(r, idx)) n++;
       });
     });
     return n;
@@ -1290,7 +1340,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
 
   function renderActions() {
     var show = !!S.mcp && writable();
-    var libre = S.loaded && S.busqListas && !(S.run && !S.run.fin) && !C.buscando;
+    var libre = S.loaded && S.busqListas && S.descListos && !(S.run && !S.run.fin) && !C.buscando;
     var b = $("btn-buscar"), v = $("btn-vigencia");
     b.hidden = !show; v.hidden = !show;
     b.title = C.buscando ? "Espera a que termine la búsqueda que pediste en el chat" : "";
@@ -1787,6 +1837,9 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     left.appendChild(meta);
     if (copia) {
       left.appendChild(el("div", { class: "why", text: "Repetida: es la misma vacante que #" + copia.id + (copia.tipo === "tablero" ? ", que ya está en el tablero." : (copia.tipo === "descartada" ? ", que descartaste." : ", que está por revisar en otra búsqueda.")) }));
+    } else if (dismissed && S.descartes.has(String(r.id)) && (b.decisiones || {})[r.id] !== "descartada") {
+      var dd = S.descartes.get(String(r.id)) || {};
+      left.appendChild(el("div", { class: "why", text: "Descartada: " + (str(dd.motivo) || "la descartaste antes") + (dd.fecha ? " (" + str(dd.fecha) + ")" : "") + "." }));
     } else if (r.fitNota) left.appendChild(el("div", { class: "why", text: str(r.fitNota) }));
     li.appendChild(left);
 
@@ -1843,7 +1896,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
           if (!r || !r.id) return;
           nCand++;
           if (S.offers.has(r.id)) return;
-          if (dec[r.id] === "descartada") nDismissed++;
+          if (fueDescartada(b, r.id)) nDismissed++;
           else if (copiaDe(r, idx)) nRep++;
           else nPending++;
         });
@@ -1891,7 +1944,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
         var visible = [], dismissed = [], copias = new Map();
         rows.forEach(function (r) {
           if (S.offers.has(r.id)) { visible.push(r); return; }
-          if (dec[r.id] === "descartada") { dismissed.push(r); return; }
+          if (fueDescartada(b, r.id)) { dismissed.push(r); return; }
           var cp = copiaDe(r, idx);
           if (cp) { copias.set(r.id, cp); dismissed.push(r); return; }
           visible.push(r);
@@ -1994,6 +2047,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     else if (s && s.estado === "en_proceso") ul.appendChild(el("li", { text: "La conversación de CVs ya está armando su CV: avísale que ya no hace falta." }));
     var deBusqueda = candidatasDe(id).length > 0;
     if (deBusqueda) ul.appendChild(el("li", { text: "Vino de una búsqueda: queda como descartada en «Por día» y desde ahí la puedes recuperar." }));
+    ul.appendChild(el("li", { text: "Queda registrada como descartada: no te la vuelven a traer, aunque LinkedIn la publique otra vez con otro número." }));
     body.appendChild(ul);
     body.appendChild(el("p", { class: "warn", text: deBusqueda ? "El historial y las notas no se pueden recuperar." : "No se puede deshacer." }));
     $("del-ok").disabled = false;
@@ -2224,7 +2278,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
   // ---------- Buscar hoy ----------
   async function buscarHoy() {
     if (!(liReady() || apifyListo()) || !writable() || (S.run && !S.run.fin)) return;
-    if (!S.loaded || !S.busqListas) { toast("Espera a que carguen tus búsquedas guardadas y vuelve a pulsar «Buscar hoy».", true); return; }
+    if (!S.loaded || !S.busqListas || !S.descListos) { toast("Espera a que carguen tus búsquedas guardadas y vuelve a pulsar «Buscar hoy».", true); return; }
     var filtros = [];
     S.filters.forEach(function (f, id) { if (f && f.activo && consultaDe(f.keywords).query) filtros.push({ id: id, f: f }); });
     filtros.sort(function (a, b) { return (+a.f.orden || 0) - (+b.f.orden || 0); });
@@ -2238,6 +2292,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
       (Array.isArray(b.repetidas) ? b.repetidas : []).forEach(function (r) { if (r && r.id) vistas.add(String(r.id)); });
     });
     S.offers.forEach(function (o, id) { vistas.add(id); });
+    S.descartes.forEach(function (d, id) { vistas.add(id); });   // y lo que eliminaste o descartaste fuera de «Por día»
     var huellas = indiceHuellas();   // y la misma vacante con otro id
     var now = new Date();
     var fecha = todayStr();
@@ -2269,9 +2324,9 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
             traidas++;
             if (vistas.has(id)) return;
             vistas.add(id);
-            var h = huella(o.empresa, o.puesto), igual = h ? huellas.get(h) : null;
+            var igual = buscarCopia(huellas, o.empresa, o.puesto, id);
             if (igual) { repetidas.push({ id: id, puesto: str(o.puesto), empresa: str(o.empresa), igualA: igual.id }); return; }
-            if (h) huellas.set(h, { id: id, tipo: "vista" });
+            registrar(huellas, o.empresa, o.puesto, { id: id, tipo: "vista" });
             nuevasPagina++;
             nuevas.push({
               id: id, puesto: str(o.puesto), empresa: str(o.empresa), ubicacion: str(o.ubicacion),
@@ -2521,9 +2576,9 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
       var dec = b.decisiones || {};
       (Array.isArray(b.resultados) ? b.resultados : []).forEach(function (r) {
         if (!r || !r.id || S.offers.has(String(r.id))) return;
-        var cp = dec[r.id] === "descartada" ? null : copiaDe(r, idxH);
+        var desc = fueDescartada(b, r.id), cp = desc ? null : copiaDe(r, idxH);
         var y = { id: String(r.id), empresa: str(r.empresa), puesto: str(r.puesto),
-          estado: dec[r.id] === "descartada" ? "descartada" : (cp ? "repetida" : "por_revisar"), encontrada: str(b.fecha) };
+          estado: desc ? "descartada" : (cp ? "repetida" : "por_revisar"), encontrada: str(b.fecha) };
         if (cp) y.igual_a = cp.id;
         if (r.ubicacion) y.ubicacion = str(r.ubicacion);
         if (r.publicada) y.publicada = str(r.publicada).slice(0, 10);
@@ -2699,7 +2754,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     if (S.run && !S.run.fin) throw new Error("El tablero está corriendo «" + (S.run.kind === "vigencia" ? "Revisar vigencia" : "Buscar hoy") + "». Espera a que termine.");
     if (C.buscando) throw new Error("Ya hay una búsqueda del chat en curso. Espera su resultado.");
     if (!(liReady() || apifyListo())) throw new Error(conectorTexto() || "El conector no está listo.");
-    if (!S.loaded || !S.busqListas) throw new Error("Todavía están cargando las búsquedas guardadas del tablero. Intenta de nuevo en unos segundos.");
+    if (!S.loaded || !S.busqListas || !S.descListos) throw new Error("Todavía están cargando las búsquedas guardadas del tablero. Intenta de nuevo en unos segundos.");
     var kw = str(inp.palabras_clave).trim();
     var consulta = consultaDe(kw);
     if (!consulta.queries.length) throw new Error("Faltan las palabras clave.");
@@ -2746,14 +2801,14 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
             traidas++;
             if (porId[id]) return;
             porId[id] = 1;
-            var h = huella(o.empresa, o.puesto);
-            var igual = !S.offers.has(id) && !vistas.has(id) && h ? huellas.get(h) : null;
-            var estado = S.offers.has(id) ? "en_tablero" : (vistas.has(id) ? "ya_vista" : (igual ? "repetida" : "nueva"));
+            var descartada = !S.offers.has(id) && S.descartes.has(id);
+            var igual = !S.offers.has(id) && !descartada && !vistas.has(id) ? buscarCopia(huellas, o.empresa, o.puesto, id) : null;
+            var estado = S.offers.has(id) ? "en_tablero" : (descartada ? "descartada" : (vistas.has(id) ? "ya_vista" : (igual ? "repetida" : "nueva")));
             var row = { id: id, puesto: str(o.puesto), empresa: str(o.empresa), ubicacion: str(o.ubicacion), publicada: str(o.publicada).slice(0, 10) };
             res.push(Object.assign({ estado: estado }, igual ? { igual_a: igual.id } : {}, row));
             if (igual) repetidas.push({ id: id, puesto: row.puesto, empresa: row.empresa, igualA: igual.id });
             if (estado !== "nueva") return;
-            if (h) huellas.set(h, { id: id, tipo: "vista" });
+            registrar(huellas, o.empresa, o.puesto, { id: id, tipo: "vista" });
             nuevasPagina++;
             nuevas.push(Object.assign({}, row, { url: safeUrl(o.url) || "https://www.linkedin.com/jobs/view/" + id, fit: "", fitNota: "" }));
           });
@@ -2886,7 +2941,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
       if (S.offers.has(id)) { omitidas.push({ id: id, motivo: "ya está en el tablero, en " + COL_BY_KEY[colOf(S.offers.get(id))].name }); return; }
       var cs = candidatasDe(id);
       if (!cs.length) { omitidas.push({ id: id, motivo: "no es una candidata de las búsquedas guardadas" }); return; }
-      var descartada = cs.some(function (c) { return (c.b.decisiones || {})[id] === "descartada"; });
+      var descartada = S.descartes.has(String(id)) || cs.some(function (c) { return (c.b.decisiones || {})[id] === "descartada"; });
       if (dec === "descartar" && descartada) { omitidas.push({ id: id, motivo: "ya estaba descartada" }); return; }
       if (dec === "recuperar" && !descartada) { omitidas.push({ id: id, motivo: "no estaba descartada" }); return; }
       plan.push({ id: id, dec: dec, cs: cs, r: cs[0].r });
@@ -2956,7 +3011,7 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
     var list = [
       {
         name: "buscar_ofertas",
-        description: "Busca ofertas nuevas en LinkedIn con el conector del tablero (vía Apify si LinkedIn está en pausa) y guarda las nuevas como candidatas en «Por día». Devuelve cada resultado con estado nueva, ya_vista (salió en una búsqueda anterior), en_tablero o repetida (la misma vacante, por empresa y puesto, que ya estaba con otro id; igual_a dice cuál). Solo guarda las nuevas. Tarda 20 a 40 s entre peticiones y se corta a los 2 minutos con lo que alcanzó.",
+        description: "Busca ofertas nuevas en LinkedIn con el conector del tablero (vía Apify si LinkedIn está en pausa) y guarda las nuevas como candidatas en «Por día». Devuelve cada resultado con estado nueva, ya_vista (salió en una búsqueda anterior), en_tablero, descartada (la persona la eliminó del tablero o la descartó antes; no la vuelvas a proponer) o repetida (la misma vacante que ya estaba con otro id, por empresa y puesto o por un título muy específico; igual_a dice cuál). Solo guarda las nuevas. Tarda 20 a 40 s entre peticiones y se corta a los 2 minutos con lo que alcanzó.",
         inputSchema: { type: "object", properties: {
           palabras_clave: { type: "string", description: "Hasta 3 búsquedas separadas por comas, p. ej. «product manager, product owner pagos». Cada una se busca aparte y con sus abreviaturas (sr, PM, PO)." },
           dias: { type: "integer", minimum: 1, maximum: 30, description: "Antigüedad máxima de las ofertas, en días (1 a 30). Por defecto 7." },
@@ -3181,6 +3236,16 @@ dialog::backdrop { background: rgba(10, 16, 22, .45); }
       S.sols = m;
       scheduleRender();
     }, function () {});
+
+    // descartes/<id>: lo que eliminaste del tablero o descartaste fuera de «Por día». Las búsquedas
+    // esperan esta lista; si no carga, siguen sin ella (y lo descartado así podría volver a salir).
+    db.collection("descartes").onSnapshot(function (snap) {
+      var m = new Map();
+      snap.docs.forEach(function (d) { if (d.exists) m.set(d.id, d.data() || {}); });
+      S.descartes = m;
+      S.descListos = true;
+      scheduleRender();
+    }, function () { S.descListos = true; scheduleRender(); });
 
     use("mcp").then(initMcp, function () { initMcp(null); });
 
