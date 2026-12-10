@@ -54,6 +54,7 @@ Open Claude Code (`claude`) in the folder where you keep your projects and ask:
 
 When it finishes, close Claude Code and open it again inside the new folder (`cd job-smith && claude`), so it loads the agent and the skills.
 
+##
 ### Deploy the connector (optional)
 
 You only need it to search offers from the board.
