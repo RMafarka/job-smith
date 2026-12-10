@@ -100,6 +100,21 @@ Answer the agent's questions. Your PDF lands in `postulaciones/`.
 1. Add the connector you deployed during installation in claude.ai under **Settings → Connectors**, named exactly **Postulaciones**.
 2. In Claude Code, ask: *set up my board*.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/board-dark.png">
+  <img src="docs/board-light.png" width="100%" alt="Example board with fictitious data: six columns, from «Por aplicar» (to apply) to «Rechazado» (rejected). Each card shows the company, role, fit, CV version sent and how long it has been in its column.">
+</picture>
+
+<sub>Example with fictitious data. The board's interface is in Spanish.</sub>
+
+What you can do with it:
+
+- **Track every application** in six columns, from *Por aplicar* (to apply) to *Final* (offer received). Cards that sit in one column for a week get flagged.
+- **Search today's offers** with your saved filters in the *Por día* (by day) tab, and pick the ones you like.
+- **Keep every CV version** you made for an offer, and note which one you sent.
+- **Check which offers closed** on LinkedIn with *Revisar vigencia* (check status).
+- **Ask Claude in the chat**, for example *«busca Product Manager remoto de los últimos 3 días»*, *«mueve la de Casa Nube a En proceso»* or *«pide un CV para la oferta de Rutafácil»*. Claude asks you to confirm on screen before changing anything.
+
 ### 5. Daily use
 
 On the board, click **«Buscar hoy»** (search today), pick the offers you like and click **«Pedir CV»** (request CV). Then tell Claude Code: *handle the board requests*.
