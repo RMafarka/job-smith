@@ -1,4 +1,4 @@
-# <img src="docs/icon.svg" width="64" height="64" align="middle" alt=""> Job-smith
+# <img src="docs/icon.svg" width="64" height="64" align="middle" alt=""> Job Smith
 
 <img src="docs/version.svg" height="24" alt="v1.0 · For my CC friend with ♥">
 
