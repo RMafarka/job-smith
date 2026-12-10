@@ -104,6 +104,7 @@ Answer the agent's questions. Your PDF lands in `postulaciones/`.
 
 On the board, click **«Buscar hoy»** (search today), pick the offers you like and click **«Pedir CV»** (request CV). Then tell Claude Code: *handle the board requests*.
 
+##
 ## What's included
 
 | Component | What it does |
